@@ -53,5 +53,6 @@
                 "venv",
                 "werkzeug",
                 "WKSR"
-        ]
+        ],
+        "makefile.configureOnOpen": false
 }
