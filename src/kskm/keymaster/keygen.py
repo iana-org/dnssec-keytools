@@ -6,12 +6,15 @@ import math
 import time
 from typing import Any
 
+import PyKCS11
+from PyKCS11 import MechanismECGENERATEKEYPAIR, MechanismRSAGENERATEKEYPAIR
 from PyKCS11.LowLevel import (
     CK_FALSE,
     CK_TRUE,
     CKA_CLASS,
     CKA_DECRYPT,
     CKA_DERIVE,
+    CKA_EC_PARAMS,
     CKA_ENCRYPT,
     CKA_EXTRACTABLE,
     CKA_KEY_TYPE,
@@ -26,6 +29,7 @@ from PyKCS11.LowLevel import (
     CKA_UNWRAP,
     CKA_VERIFY,
     CKA_WRAP,
+    CKK_EC,
     CKK_RSA,
     CKO_PRIVATE_KEY,
     CKO_PUBLIC_KEY,
@@ -35,6 +39,13 @@ from kskm.common.data import FlagsDNSKEY
 from kskm.common.ecdsa_utils import ECCurve
 from kskm.keymaster.common import get_session
 from kskm.misc.hsm import KSKM_P11, KSKM_P11Key, get_p11_key
+
+# DER-encoded OID for each EC curve, used as CKA_EC_PARAMS in PKCS#11 key generation.
+# These match the OID lookup table in kskm.misc.hsm._p11_object_to_public_key.
+_EC_CURVE_TO_OID: dict[ECCurve, bytes] = {
+    ECCurve.P256: b"\x06\x08\x2a\x86\x48\xce\x3d\x03\x01\x07",  # OID 1.2.840.10045.3.1.7
+    ECCurve.P384: b"\x06\x05\x2b\x81\x04\x00\x22",  # OID 1.3.132.0.34
+}
 
 __author__ = "ft"
 
@@ -86,7 +97,11 @@ def generate_rsa_key(
     privateKeyTemplate = private_key_template(label, CKK_RSA)
 
     return generate_key_from_templates(
-        publicKeyTemplate, privateKeyTemplate, label, p11modules
+        publicKeyTemplate,
+        privateKeyTemplate,
+        label,
+        p11modules,
+        mechanism=MechanismRSAGENERATEKEYPAIR,
     )
 
 
@@ -96,6 +111,7 @@ def public_key_template(
     bits: int | None = None,
     rsa_exponent: int | None = None,
     rsa_modulus: bytes | None = None,
+    ec_params: tuple[int, ...] | None = None,
 ) -> list[tuple[Any, Any]]:
     """Return a template used when generating public keys."""
     publicKeyTemplate: list[tuple[Any, ...]] = [
@@ -104,7 +120,7 @@ def public_key_template(
         (CKA_CLASS, CKO_PUBLIC_KEY),
         (CKA_KEY_TYPE, key_type),
         (CKA_TOKEN, CK_TRUE),  # True if put in HSM
-        (CKA_ENCRYPT, CK_TRUE),
+        (CKA_ENCRYPT, CK_TRUE),  # probably not required for signing-only RSA keys
         (CKA_VERIFY, CK_TRUE),
         # (CKA_EXTRACTABLE,     CK_TRUE),  # SoftHSMv2 doesn't allow this in the public key template
         (CKA_WRAP, CK_FALSE),
@@ -118,6 +134,8 @@ def public_key_template(
         publicKeyTemplate += [(CKA_PUBLIC_EXPONENT, exponent_tuple)]
     if rsa_modulus is not None:
         publicKeyTemplate += [(CKA_MODULUS, rsa_modulus)]
+    if ec_params is not None:
+        publicKeyTemplate += [(CKA_EC_PARAMS, ec_params)]
 
     return publicKeyTemplate
 
@@ -130,7 +148,7 @@ def private_key_template(label: str, key_type: int) -> list[tuple[Any, Any]]:
         (CKA_CLASS, CKO_PRIVATE_KEY),
         (CKA_KEY_TYPE, key_type),
         (CKA_TOKEN, CK_TRUE),  # True if put in HSM
-        (CKA_DECRYPT, CK_TRUE),
+        (CKA_DECRYPT, CK_TRUE),  # probably not required for signing-only RSA keys
         (CKA_SIGN, CK_TRUE),
         (CKA_EXTRACTABLE, CK_TRUE),  # if API EXPORT enabled
         (CKA_UNWRAP, CK_FALSE),
@@ -144,8 +162,42 @@ def private_key_template(label: str, key_type: int) -> list[tuple[Any, Any]]:
 def generate_ec_key(
     flags: int, curve: ECCurve, p11modules: KSKM_P11, label: str | None = None
 ) -> KSKM_P11Key | None:
-    """Generate EC key."""
-    raise NotImplementedError("EC key generation not implemented yet")
+    """Generate EC key pair in the HSM using C_GenerateKeyPair with CKM_EC_KEY_PAIR_GEN."""
+    if curve not in _EC_CURVE_TO_OID:
+        raise ValueError(f"Unsupported EC curve: {curve}")
+
+    if label is None:
+        label = generate_key_label(flags)
+
+    ec_params = tuple(_EC_CURVE_TO_OID[curve])
+
+    # EC keys only support sign/verify operations.
+    publicKeyTemplate: list[tuple[Any, Any]] = [
+        (CKA_LABEL, label),
+        (CKA_CLASS, CKO_PUBLIC_KEY),
+        (CKA_KEY_TYPE, CKK_EC),
+        (CKA_TOKEN, CK_TRUE),
+        (CKA_VERIFY, CK_TRUE),
+        (CKA_EC_PARAMS, ec_params),
+    ]
+    privateKeyTemplate: list[tuple[Any, Any]] = [
+        (CKA_LABEL, label),
+        (CKA_CLASS, CKO_PRIVATE_KEY),
+        (CKA_KEY_TYPE, CKK_EC),
+        (CKA_TOKEN, CK_TRUE),
+        (CKA_SIGN, CK_TRUE),
+        (CKA_EXTRACTABLE, CK_TRUE),
+        (CKA_SENSITIVE, CK_TRUE),
+        (CKA_PRIVATE, CK_TRUE),
+    ]
+
+    return generate_key_from_templates(
+        publicKeyTemplate,
+        privateKeyTemplate,
+        label,
+        p11modules,
+        mechanism=MechanismECGENERATEKEYPAIR,
+    )
 
 
 def generate_key_from_templates(
@@ -153,6 +205,7 @@ def generate_key_from_templates(
     privateKeyTemplate: list[tuple[Any, Any]],
     label: str,
     p11modules: KSKM_P11,
+    mechanism: PyKCS11.Mechanism,
 ) -> KSKM_P11Key | None:
     """Generate a key pair using C_GenerateKeyPair."""
     # Check that a key with that label does not already exist
@@ -168,7 +221,7 @@ def generate_key_from_templates(
 
     session = get_session(p11modules, logger)
     logger.debug(f"Generating key using session {session}")
-    session.generateKeyPair(publicKeyTemplate, privateKeyTemplate)
+    session.generateKeyPair(publicKeyTemplate, privateKeyTemplate, mechanism)
     new_key = get_p11_key(label, p11modules, public=True)
     logger.info(f"Generated key: {new_key}")
     return new_key
