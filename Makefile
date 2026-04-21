@@ -44,6 +44,7 @@ typecheck:
 	poetry run mypy --install-types --non-interactive --pretty --ignore-missing-imports $(SOURCE)
 
 vscode_packages:
+	sudo rm -f /etc/apt/sources.list.d/yarn.list
 	sudo apt-get update
 	sudo apt-get install -y swig softhsm2
 
