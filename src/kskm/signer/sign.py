@@ -73,13 +73,13 @@ def sign_bundles(
         ):
             published_keyset.update(this_key.dns.as_revoked())
         #
-        # All the signing keys sign the complete DNSKEY RRSET, so first add them to the bundles keys
+        # The 'sign' keys sign the complete DNSKEY RRset. They are NOT automatically added to the
+        # published keyset — explicit 'publish' (or 'revoke') entries control what is published.
+        # To both publish and sign a key, list it in both 'publish' and 'sign'.
         #
         signing_keys = _fetch_keys(
             this_schema.sign, _bundle, p11modules, ksk_policy, config.ksk_keys, False
         )
-        for this_key in signing_keys:
-            published_keyset.add(this_key.dns)
 
         # Add the keys from the request bundle too.
         for _key in _bundle.keys:
@@ -211,13 +211,13 @@ def _sign_keys(
                 f"Key {_key.key_identifier} has TTL {_key.ttl} != {ksk_policy.ttl}"
             )
 
-    # To get the right key tag for revoked keys, we need to locate the signing key in the set of
-    # keys to sign and use that key tag in the signature below.
+    # Look up the signing key in the published keyset to get the correct key tag.
+    # For revoked signing keys the key tag changes due to the REVOKE flag bit being set.
+    # For sign-only keys (not in the published keyset) fall back to the key's own DNS
+    # representation — sign-only keys are never revoked so their key tag is stable.
     _dns_key = published_keyset.get(signing_key.dns.key_identifier)
-    if not _dns_key:
-        raise CreateSignatureError(
-            f"Could not find signing key {signing_key.dns.key_identifier} in bundle {bundle.id}"
-        )
+    if _dns_key is None:
+        _dns_key = signing_key.dns
 
     sig = Signature(
         key_tag=_dns_key.key_tag,

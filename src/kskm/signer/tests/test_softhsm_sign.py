@@ -41,15 +41,15 @@ _TEST_SOFTHSM2 = bool(
 _TEST_CONFIG = """
 schemas:
   test:
-    1: {publish: [], sign: ksk_RSA2}
-    2: {publish: [], sign: ksk_RSA2}
-    3: {publish: [], sign: ksk_RSA2}
-    4: {publish: [], sign: ksk_RSA2}
-    5: {publish: [], sign: ksk_RSA2}
-    6: {publish: [], sign: ksk_RSA2}
-    7: {publish: [], sign: ksk_RSA2}
-    8: {publish: [], sign: ksk_RSA2}
-    9: {publish: [], sign: ksk_RSA2}
+    1: {publish: ksk_RSA2, sign: ksk_RSA2}
+    2: {publish: ksk_RSA2, sign: ksk_RSA2}
+    3: {publish: ksk_RSA2, sign: ksk_RSA2}
+    4: {publish: ksk_RSA2, sign: ksk_RSA2}
+    5: {publish: ksk_RSA2, sign: ksk_RSA2}
+    6: {publish: ksk_RSA2, sign: ksk_RSA2}
+    7: {publish: ksk_RSA2, sign: ksk_RSA2}
+    8: {publish: ksk_RSA2, sign: ksk_RSA2}
+    9: {publish: ksk_RSA2, sign: ksk_RSA2}
 
 ksk_policy:
   publish_safety: P10D
@@ -216,15 +216,15 @@ class Test_SignWithSoftHSM_ECDSA(SignWithSoftHSM_Baseclass):
         _EC_CONF = """---
         schemas:
           test:
-            1: {publish: [], sign: ksk_EC2}
-            2: {publish: [], sign: ksk_EC2}
-            3: {publish: [], sign: ksk_EC2}
-            4: {publish: [], sign: ksk_EC2}
-            5: {publish: [], sign: ksk_EC2}
-            6: {publish: [], sign: ksk_EC2}
-            7: {publish: [], sign: ksk_EC2}
-            8: {publish: [], sign: ksk_EC2}
-            9: {publish: [], sign: ksk_EC2}
+            1: {publish: ksk_EC2, sign: ksk_EC2}
+            2: {publish: ksk_EC2, sign: ksk_EC2}
+            3: {publish: ksk_EC2, sign: ksk_EC2}
+            4: {publish: ksk_EC2, sign: ksk_EC2}
+            5: {publish: ksk_EC2, sign: ksk_EC2}
+            6: {publish: ksk_EC2, sign: ksk_EC2}
+            7: {publish: ksk_EC2, sign: ksk_EC2}
+            8: {publish: ksk_EC2, sign: ksk_EC2}
+            9: {publish: ksk_EC2, sign: ksk_EC2}
 
         keys:
           ksk_EC3:
@@ -305,15 +305,15 @@ class Test_SignWithSoftHSM_ECDSA(SignWithSoftHSM_Baseclass):
         _PUBLISH_SCHEMA = """---
         schemas:
           test:
-            1: {publish: ksk_EC3, sign: ksk_EC2}
-            2: {publish: ksk_EC3, sign: ksk_EC2}
-            3: {publish: ksk_EC3, sign: ksk_EC2}
-            4: {publish: ksk_EC3, sign: ksk_EC2}
-            5: {publish: ksk_EC3, sign: ksk_EC2}
-            6: {publish: ksk_EC3, sign: ksk_EC2}
-            7: {publish: ksk_EC3, sign: ksk_EC2}
-            8: {publish: ksk_EC3, sign: ksk_EC2}
-            9: {publish: ksk_EC3, sign: ksk_EC2}
+            1: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            2: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            3: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            4: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            5: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            6: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            7: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            8: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
+            9: {publish: [ksk_EC2, ksk_EC3], sign: ksk_EC2}
         """
         self.config = self.config.update(yaml.safe_load(io.StringIO(_PUBLISH_SCHEMA)))
         self.schema = self.config.get_schema("test")
@@ -342,15 +342,15 @@ class Test_SignWithSoftHSM_ECDSA(SignWithSoftHSM_Baseclass):
         _REVOKE_SCHEMA = """---
         schemas:
           test:
-            1: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            2: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            3: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            4: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            5: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            6: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            7: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            8: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
-            9: {revoke: ksk_EC2, publish: [], sign: ksk_EC3}
+            1: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            2: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            3: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            4: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            5: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            6: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            7: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            8: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
+            9: {revoke: ksk_EC2, publish: ksk_EC3, sign: ksk_EC3}
         """
         self.config = self.config.update(yaml.safe_load(io.StringIO(_REVOKE_SCHEMA)))
         self.schema = self.config.get_schema("test")
@@ -478,15 +478,15 @@ class Test_SignWithSoftHSM_DualAlgorithm(SignWithSoftHSM_Baseclass):
         _SCHEMAS = """
         schemas:
           test:
-            1: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            2: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            3: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            4: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            5: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            6: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            7: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            8: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
-            9: {publish: [], sign: [ksk_EC2, ksk_RSA2]}
+            1: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            2: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            3: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            4: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            5: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            6: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            7: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            8: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
+            9: {publish: [ksk_EC2, ksk_RSA2], sign: [ksk_EC2, ksk_RSA2]}
         """
         self.config = self.config.update(yaml.safe_load(io.StringIO(_SCHEMAS)))
 
@@ -735,15 +735,15 @@ class Test_SignWithSoftHSM_LastSKRValidation(SignWithSoftHSM_Baseclass):
         _SCHEMAS = """
         schemas:
           test:
-            1: {publish: [], sign: [ksk_RSA2]}
-            2: {publish: [], sign: [ksk_RSA2]}
-            3: {publish: [], sign: [ksk_RSA2]}
-            4: {publish: [], sign: [ksk_RSA2]}
-            5: {publish: [], sign: [ksk_RSA2]}
-            6: {publish: [], sign: [ksk_RSA2]}
-            7: {publish: [], sign: [ksk_RSA2]}
-            8: {publish: [], sign: [ksk_RSA2]}
-            9: {publish: [], sign: [ksk_RSA2]}
+            1: {publish: ksk_RSA2, sign: ksk_RSA2}
+            2: {publish: ksk_RSA2, sign: ksk_RSA2}
+            3: {publish: ksk_RSA2, sign: ksk_RSA2}
+            4: {publish: ksk_RSA2, sign: ksk_RSA2}
+            5: {publish: ksk_RSA2, sign: ksk_RSA2}
+            6: {publish: ksk_RSA2, sign: ksk_RSA2}
+            7: {publish: ksk_RSA2, sign: ksk_RSA2}
+            8: {publish: ksk_RSA2, sign: ksk_RSA2}
+            9: {publish: ksk_RSA2, sign: ksk_RSA2}
         """
         self.config = self.config.update(yaml.safe_load(io.StringIO(_SCHEMAS)))
 
