@@ -81,15 +81,15 @@ def _get_test_config() -> KSKMConfig:
         {
             "schemas": {
                 "test": {
-                    1: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    2: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    3: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    4: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    5: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    6: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    7: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    8: {"publish": [], "sign": "ksk_EdDSA_1"},
-                    9: {"publish": [], "sign": "ksk_EdDSA_1"},
+                    1: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    2: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    3: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    4: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    5: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    6: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    7: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    8: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
+                    9: {"publish": "ksk_EdDSA_1", "sign": "ksk_EdDSA_1"},
                 }
             },
             "ksk_policy": {
