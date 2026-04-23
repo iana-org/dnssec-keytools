@@ -21,11 +21,17 @@ _CLASS_IN = 1
 logger = logging.getLogger(__name__)
 
 
-def validate_signatures(bundle: Bundle) -> bool:
+def validate_signatures(bundle: Bundle, allow_sign_only: bool = False) -> bool:
     """
     Make sure the sets of signatures and keys in a bundle are consistent.
 
     Will return True on successful validation, and raise an InvalidSignature exception otherwise.
+
+    :param allow_sign_only: If True, signatures whose key_identifier is not present in the
+        bundle's published keyset are skipped (they were verified at signing time). This is
+        appropriate for SKR response bundles produced during an algorithm rollover where a
+        sign-only KSK signs but its DNSKEY is not published. If False (the default), every
+        signature must have a corresponding key — the strict KSR validation behaviour.
     """
     # To locate keys for signatures, and to make sure all keys are covered by
     # a signature, we make a copy of the keys indexed by key_identifier.
@@ -46,6 +52,14 @@ def validate_signatures(bundle: Bundle) -> bool:
 
     for sig in bundle.signatures:
         if sig.key_identifier not in _keys:
+            if allow_sign_only:
+                # Sign-only signatures come from keys not published in the DNSKEY RRset.
+                # They were verified at creation time; skip re-verification here.
+                logger.debug(
+                    f"Skipping verification of sign-only signature from {sig.key_identifier} "
+                    f"in bundle {bundle.id} (key not in published keyset)"
+                )
+                continue
             raise ValueError(
                 f"No key with key_identifier {sig.key_identifier} in bundle {bundle.id}"
             )
