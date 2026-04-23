@@ -464,17 +464,29 @@ class Test_SignWithSoftHSM_DualAlgorithm(SignWithSoftHSM_Baseclass):
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_single_zsk_dual_ksk(self) -> None:
-        """Test algorithm mismatch with one ZSK algorithm and two KSK algorithms."""
-        zsk_keys = {self._p11_to_dnskey("EC1", AlgorithmDNSSEC.ECDSAP256SHA256, flags=FLAGS_ZSK)}
+        """Test signing an RSA ZSK with dual EC+RSA KSKs.
+
+        An RSA ZSK is a subset of the {ECDSA, RSA} KSK algorithm set, so this
+        is valid — the algorithm check requires every ZSK algorithm to be covered
+        by at least one KSK signature, not strict equality.  Mirrors the CC→DD
+        rollover phase where the RSA ZSK is dual-signed by KSK-2024 (RSA) and
+        KSK-2027 (ECDSA).
+        """
+        zsk_keys = {
+            self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        }
         request = self._make_request(zsk_keys=zsk_keys)
-        with pytest.raises(CreateSignatureError):
-            sign_bundles(
-                request=request,
-                schema=self.config.get_schema("test"),
-                p11modules=self.p11modules,
-                config=self.config,
-                ksk_policy=self.config.ksk_policy,
-            )
+        new_bundles = sign_bundles(
+            request=request,
+            schema=self.config.get_schema("test"),
+            p11modules=self.p11modules,
+            config=self.config,
+            ksk_policy=self.config.ksk_policy,
+        )
+        bundle = list(new_bundles)[0]
+        validate_signatures(bundle)
+        key_ids = sorted([x.key_identifier for x in bundle.keys])
+        assert key_ids == ["EC2", "RSA1", "RSA2"]
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_ec_sign_prepublish_key(self) -> None:

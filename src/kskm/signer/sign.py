@@ -92,10 +92,13 @@ def sign_bundles(
             if _sig:
                 signatures.add(_sig)
 
-        # Ensure the ZSK set of algorithms covering this bundle match the KSK set of algorithms
+        # Ensure every ZSK algorithm is covered by at least one KSK signature.
+        # During an algorithm rollover, the KSK set may sign with more algorithms than
+        # the ZSK uses (e.g. RSA ZSK + RSA/ECDSA dual KSK signing), so a strict
+        # equality check is too restrictive — a subset check is correct.
         _zsk_algs = {x.algorithm.name for x in _bundle.keys}
         _ksk_algs = {x.algorithm.name for x in signatures}
-        if _zsk_algs != _ksk_algs:
+        if not _zsk_algs.issubset(_ksk_algs):
             raise CreateSignatureError(
                 f"ZSK algorithms {_zsk_algs} does not match KSK algorithms {_ksk_algs} " f"for bundle {_bundle.id}"
             )
