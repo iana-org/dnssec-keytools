@@ -56,7 +56,7 @@ def sign_bundles(
                 f"Bundle {_bundle.id} has signers specified - those will be ignored"
             )
 
-        keys_to_sign = KeysToSign(ksk_policy_ttl=ksk_policy.ttl)
+        published_keyset = PublishedKeyset(ksk_policy_ttl=ksk_policy.ttl)
 
         #
         # Add all the 'publish' keys (KSK operator keys) to the keys already in the bundle (ZSK operator keys)
@@ -64,14 +64,14 @@ def sign_bundles(
         for this_key in _fetch_keys(
             this_schema.publish, _bundle, p11modules, ksk_policy, config.ksk_keys, True
         ):
-            keys_to_sign.add(this_key.dns)
+            published_keyset.add(this_key.dns)
         #
         # Add all the 'revoke' keys (same as 'publish' but the key gets the revoke flag bit set)
         #
         for this_key in _fetch_keys(
             this_schema.revoke, _bundle, p11modules, ksk_policy, config.ksk_keys, True
         ):
-            keys_to_sign.update(this_key.dns.as_revoked())
+            published_keyset.update(this_key.dns.as_revoked())
         #
         # All the signing keys sign the complete DNSKEY RRSET, so first add them to the bundles keys
         #
@@ -79,18 +79,18 @@ def sign_bundles(
             this_schema.sign, _bundle, p11modules, ksk_policy, config.ksk_keys, False
         )
         for this_key in signing_keys:
-            keys_to_sign.add(this_key.dns)
+            published_keyset.add(this_key.dns)
 
         # Add the keys from the request bundle too.
         for _key in _bundle.keys:
-            keys_to_sign.add(_key)
+            published_keyset.add(_key)
 
         #
         # Using the 'signing' keys for this bundle in the schema, sign all the keys in the bundle
         #
         signatures: set[Signature] = set()
         for _sign_key in signing_keys:
-            _sig = _sign_keys(_bundle, keys_to_sign, _sign_key, ksk_policy)
+            _sig = _sign_keys(_bundle, published_keyset, _sign_key, ksk_policy)
             if _sig:
                 signatures.add(_sig)
 
@@ -107,7 +107,7 @@ def sign_bundles(
             id=_bundle.id,
             inception=_bundle.inception,
             expiration=_bundle.expiration,
-            keys=keys_to_sign.keys,
+            keys=published_keyset.keys,
             signatures=signatures,
         )
         #
@@ -119,8 +119,8 @@ def sign_bundles(
     return res
 
 
-class KeysToSign(BaseModel):
-    """Class to hold a set of keys to be signed, ensuring uniqueness and TTL according to policy."""
+class PublishedKeyset(BaseModel):
+    """Class to hold the DNSKEY RRset being assembled, ensuring uniqueness and TTL according to policy."""
 
     ksk_policy_ttl: int
     keys: set[Key] = set()
@@ -158,7 +158,7 @@ class KeysToSign(BaseModel):
         self._add_unique(key)
 
     def get(self, key_identifier: str) -> Key | None:
-        """Get a key from the set by key identifier."""
+        """Get a key from the published keyset by key identifier."""
         for _key in self.keys:
             if _key.key_identifier == key_identifier:
                 return _key
@@ -192,20 +192,20 @@ def _fetch_keys(
 
 def _sign_keys(
     bundle: RequestBundle,
-    keys_to_sign: KeysToSign,
+    published_keyset: PublishedKeyset,
     signing_key: CompositeKey,
     ksk_policy: KSKPolicy,
 ) -> Signature | None:
     """Sign the bundle key RRSET using the HSM key identified by 'label'."""
-    logger.debug(f"Signing {len(keys_to_sign.keys)} bundle keys:")
-    for _this in keys_to_sign.keys:
+    logger.debug(f"Signing {len(published_keyset.keys)} bundle keys:")
+    for _this in published_keyset.keys:
         logger.debug(f"  {_this}")
     logger.debug(
-        f"Signing above {len(keys_to_sign.keys)} bundle keys with sign_key {signing_key}"
+        f"Signing above {len(published_keyset.keys)} bundle keys with sign_key {signing_key}"
     )
 
     # All ZSK TTLs are guaranteed to be the same as ksk_policy.ttl at this point. Just do this for clarity.
-    for _key in keys_to_sign.keys:
+    for _key in published_keyset.keys:
         if _key.ttl != ksk_policy.ttl:
             raise CreateSignatureError(
                 f"Key {_key.key_identifier} has TTL {_key.ttl} != {ksk_policy.ttl}"
@@ -213,7 +213,7 @@ def _sign_keys(
 
     # To get the right key tag for revoked keys, we need to locate the signing key in the set of
     # keys to sign and use that key tag in the signature below.
-    _dns_key = keys_to_sign.get(signing_key.dns.key_identifier)
+    _dns_key = published_keyset.get(signing_key.dns.key_identifier)
     if not _dns_key:
         raise CreateSignatureError(
             f"Could not find signing key {signing_key.dns.key_identifier} in bundle {bundle.id}"
@@ -233,7 +233,7 @@ def _sign_keys(
         signature_data=b"",  # Will replace this below
     )
 
-    rrsig_raw = make_raw_rrsig(sig, keys_to_sign.keys)
+    rrsig_raw = make_raw_rrsig(sig, published_keyset.keys)
     signature_data = sign_using_p11(
         signing_key.p11, rrsig_raw, signing_key.dns.algorithm
     )
