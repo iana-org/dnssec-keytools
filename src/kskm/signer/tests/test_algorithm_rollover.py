@@ -74,6 +74,17 @@ schemas:
     7: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
     8: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
     9: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+  # EE-to-FF: all 9 slots publish and dual-sign both KSKs (stable double-signing phase)
+  ee-to-ff:
+    1: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    2: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    3: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    4: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    5: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    6: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    7: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    8: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
+    9: {publish: [ksk_RSA1536, ksk_EC2], sign: [ksk_RSA1536, ksk_EC2]}
 """
 
 
@@ -267,6 +278,61 @@ class Test_Phase_DD_to_EE(AlgorithmRollover_Baseclass):
         assert slot1_sig_ids == {"RSA5"}
 
         for bundle in bundles[1:]:
+            sig_ids = {sig.key_identifier for sig in bundle.signatures}
+            assert sig_ids == {
+                "RSA5",
+                "EC2",
+            }, f"Bundle {bundle.id}: expected {{RSA5, EC2}}, got {sig_ids}"
+
+
+@pytest.mark.usefixtures("p11modules_fixture")
+class Test_Phase_EE_to_FF(AlgorithmRollover_Baseclass):
+    """Phase EE-to-FF: all 9 slots publish and dual-sign both KSKs.
+
+    This is the stable double-signing phase where both KSK-2024 (RSA5) and
+    KSK-2027 (EC2) are published and sign every bundle. Distinct from DD-to-EE
+    where slot 1 was RSA-only; here every slot carries the full dual-signed keyset.
+    """
+
+    @pytest.fixture()
+    def bundles(self) -> list[ResponseBundle]:
+        """Sign 9 bundles with the ee-to-ff schema and return them."""
+        self.rsa_zsk = self._p11_to_dnskey(
+            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
+        )
+        request = self._make_request(zsk_keys={self.rsa_zsk})
+        return list(
+            sign_bundles(
+                request=request,
+                schema=self.config.get_schema("ee-to-ff"),
+                p11modules=self.p11modules,
+                config=self.config,
+                ksk_policy=self.config.ksk_policy,
+            )
+        )
+
+    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
+    def test_phase_ee_forward_published_keyset(
+        self, bundles: list[ResponseBundle]
+    ) -> None:
+        """All 9 bundles must contain RSA KSK + ECDSA KSK + RSA ZSK."""
+        ksk_rsa5 = self._p11_to_dnskey("RSA5", AlgorithmDNSSEC.RSASHA256)
+        ksk_ec2 = self._p11_to_dnskey("EC2", AlgorithmDNSSEC.ECDSAP256SHA256)
+        expected_keys = {self.rsa_zsk, ksk_rsa5, ksk_ec2}
+
+        assert len(bundles) == 9
+        for bundle in bundles:
+            assert (
+                bundle.keys == expected_keys
+            ), f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+
+    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
+    def test_phase_ee_forward_signatures(self, bundles: list[ResponseBundle]) -> None:
+        """All 9 bundles carry RSA + ECDSA signatures; all must cryptographically validate."""
+        for bundle in bundles:
+            validate_signatures(bundle)
+
+        for bundle in bundles:
             sig_ids = {sig.key_identifier for sig in bundle.signatures}
             assert sig_ids == {
                 "RSA5",
