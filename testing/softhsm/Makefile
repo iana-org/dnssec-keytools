@@ -23,7 +23,8 @@ EC_CURVE=		prime256v1
 KEYS=			rsa-$(RSA_SIZE)-1.key rsa-$(RSA_SIZE)-2.key rsa-$(RSA_SIZE)-3.key rsa-$(RSA_SIZE)-4.key \
 			ec-$(EC_CURVE)-1.key ec-$(EC_CURVE)-2.key ec-$(EC_CURVE)-3.key ec-$(EC_CURVE)-4.key
 KEYS_PKCS8=		rsa-$(RSA_SIZE)-1.p8 rsa-$(RSA_SIZE)-2.p8 rsa-$(RSA_SIZE)-3.p8 rsa-$(RSA_SIZE)-4.p8 \
-			ec-$(EC_CURVE)-1.p8 ec-$(EC_CURVE)-2.p8 ec-$(EC_CURVE)-3.p8 ec-$(EC_CURVE)-4.p8
+			ec-$(EC_CURVE)-1.p8 ec-$(EC_CURVE)-2.p8 ec-$(EC_CURVE)-3.p8 ec-$(EC_CURVE)-4.p8 \
+			rsa-1536-1.p8
 
 CLEANFILES=		*.p8 *.key softhsm.initialized $(TOKENDIR) $(SOFTHSM_CONF) $(KSRSIGNER_YAML) *.log
 
@@ -83,6 +84,7 @@ $(STATUSFILE): $(SOFTHSM_CONF) $(TOKENDIR) $(KEYS_PKCS8)
 	$(SOFTHSM_BIN) $(SOFTHSM_IMPORT) --import rsa-$(RSA_SIZE)-2.p8 --token $(LABEL_TOKEN_0) --id 02 --label RSA2
 	$(SOFTHSM_BIN) $(SOFTHSM_IMPORT) --import ec-$(EC_CURVE)-1.p8 --token $(LABEL_TOKEN_0) --id 03 --label EC1
 	$(SOFTHSM_BIN) $(SOFTHSM_IMPORT) --import ec-$(EC_CURVE)-2.p8 --token $(LABEL_TOKEN_0) --id 04 --label EC2
+	$(SOFTHSM_BIN) $(SOFTHSM_IMPORT) --import rsa-1536-1.p8 --token $(LABEL_TOKEN_0) --id 09 --label RSA5
 	# token 1
 	$(SOFTHSM_BIN) $(SOFTHSM_IMPORT) --import rsa-$(RSA_SIZE)-3.p8 --token $(LABEL_TOKEN_1) --id 05 --label RSA3
 	$(SOFTHSM_BIN) $(SOFTHSM_IMPORT) --import ec-$(EC_CURVE)-3.p8 --token $(LABEL_TOKEN_1) --id 06 --label EC3
@@ -117,6 +119,9 @@ rsa-$(RSA_SIZE)-1.key:
 	cp $@.in $@
 
 rsa-$(RSA_SIZE)-2.key:
+	cp $@.in $@
+
+rsa-1536-1.key:
 	cp $@.in $@
 
 rsa-$(RSA_SIZE)-3.key:
