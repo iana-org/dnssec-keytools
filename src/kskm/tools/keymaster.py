@@ -37,7 +37,7 @@ from kskm.tools import EXIT_CODES
 from kskm.version import __verbose_version__
 
 SUPPORTED_ALGORITHMS = [str(x.name) for x in KeyType]
-SUPPORTED_SIZES = [2048, 3072, 4096]
+SUPPORTED_SIZES = [1536, 2048, 3072, 4096]
 SUPPORTED_CURVES = ["secp256r1", "secp384r1"]
 
 
