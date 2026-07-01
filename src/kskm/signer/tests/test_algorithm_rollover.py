@@ -195,9 +195,9 @@ class Test_Phase_CC_to_DD(AlgorithmRollover_Baseclass):
 
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_phase_cc_forward_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -254,15 +254,15 @@ class Test_Phase_DD_to_EE(AlgorithmRollover_Baseclass):
         ksk_ec2 = self._p11_to_dnskey("EC2", AlgorithmDNSSEC.ECDSAP256SHA256)
 
         assert len(bundles) == 9
-        assert (
-            bundles[0].keys == {self.rsa_zsk, ksk_rsa5}
-        ), f"Bundle {bundles[0].id}: slot 1 expected RSA-only keyset, got {bundles[0].keys}"
+        assert bundles[0].keys == {self.rsa_zsk, ksk_rsa5}, (
+            f"Bundle {bundles[0].id}: slot 1 expected RSA-only keyset, got {bundles[0].keys}"
+        )
 
         expected_keys = {self.rsa_zsk, ksk_rsa5, ksk_ec2}
         for bundle in bundles[1:]:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_phase_dd_forward_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -322,9 +322,9 @@ class Test_Phase_EE_to_FF(AlgorithmRollover_Baseclass):
 
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_phase_ee_forward_signatures(self, bundles: list[ResponseBundle]) -> None:
