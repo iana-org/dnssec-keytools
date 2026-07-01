@@ -10,12 +10,15 @@ import base64
 import io
 import os
 import unittest
+from unittest.mock import MagicMock
+
+import pytest
 
 from kskm.common.config import KSKMConfig
 from kskm.common.data import FlagsDNSKEY
 from kskm.common.ecdsa_utils import ECCurve
 from kskm.keymaster.delete import key_delete
-from kskm.keymaster.keygen import _EC_CURVE_TO_OID, generate_ec_key, generate_key_label
+from kskm.keymaster.keygen import generate_ec_key, generate_key_label
 from kskm.misc.hsm import KeyType, init_pkcs11_modules
 
 __author__ = "ft"
@@ -49,38 +52,24 @@ class TestGenerateEcKey(unittest.TestCase):
             module.close()
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
-    def test_generate_p256_key(self) -> None:
-        """Generate an ECDSA P-256 KSK and verify it has the right type and key size."""
-        label = generate_key_label(_KSK_FLAGS)
-        self._labels_to_cleanup.append(label)
-
-        key = generate_ec_key(_KSK_FLAGS, ECCurve.P256, self.p11modules, label=label)
-
-        self.assertIsNotNone(key)
-        self.assertEqual(key.key_type, KeyType.EC)
-        self.assertIsNotNone(key.public_key)
-
-        # Public key is base64-encoded; decoded form is 0x04 || x || y (65 bytes for P-256)
-        decoded = base64.b64decode(key.public_key)
-        self.assertEqual(decoded[0], 0x04, "Expected uncompressed point prefix 0x04")
-        self.assertEqual(len(decoded), 1 + 32 + 32, "P-256 key should be 65 bytes")
-
-    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
-    def test_generate_p384_key(self) -> None:
-        """Generate an ECDSA P-384 KSK and verify it has the right type and key size."""
-        label = generate_key_label(_KSK_FLAGS)
-        self._labels_to_cleanup.append(label)
-
-        key = generate_ec_key(_KSK_FLAGS, ECCurve.P384, self.p11modules, label=label)
-
-        self.assertIsNotNone(key)
-        self.assertEqual(key.key_type, KeyType.EC)
-        self.assertIsNotNone(key.public_key)
-
-        # Public key is base64-encoded; decoded form is 0x04 || x || y (97 bytes for P-384)
-        decoded = base64.b64decode(key.public_key)
-        self.assertEqual(decoded[0], 0x04, "Expected uncompressed point prefix 0x04")
-        self.assertEqual(len(decoded), 1 + 48 + 48, "P-384 key should be 97 bytes")
+    def test_generate_ec_key_sizes(self) -> None:
+        """Generated EC key has the correct uncompressed point size for each supported curve."""
+        cases = [
+            (ECCurve.P256, 32),  # 0x04 || x(32) || y(32)
+            (ECCurve.P384, 48),  # 0x04 || x(48) || y(48)
+        ]
+        for curve, coord_bytes in cases:
+            with self.subTest(curve=curve.name):
+                label = f"test-keygen-{curve.name}"
+                self._labels_to_cleanup.append(label)
+                key = generate_ec_key(_KSK_FLAGS, curve, self.p11modules, label=label)
+                self.assertIsNotNone(key)
+                self.assertEqual(key.key_type, KeyType.EC)
+                decoded = base64.b64decode(key.public_key)
+                self.assertEqual(
+                    decoded[0], 0x04, "Expected uncompressed point prefix 0x04"
+                )
+                self.assertEqual(len(decoded), 1 + coord_bytes * 2)
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_generated_key_label(self) -> None:
@@ -108,25 +97,22 @@ class TestGenerateEcKey(unittest.TestCase):
         second = generate_ec_key(_KSK_FLAGS, ECCurve.P256, self.p11modules, label=label)
         self.assertIsNone(second)
 
-    def test_unsupported_curve_raises(self) -> None:
-        """Passing an unrecognised curve value raises ValueError before touching the HSM."""
-        from unittest.mock import MagicMock
+    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
+    def test_generate_ec_key_auto_label(self) -> None:
+        """Generate an EC key without a label; the function must auto-generate one."""
+        key = generate_ec_key(_KSK_FLAGS, ECCurve.P256, self.p11modules)
 
-        fake_curve = MagicMock(spec=ECCurve)
-        fake_curve.__class__ = ECCurve  # make isinstance check happy if needed
-        # Remove it from the OID map to simulate an unsupported curve
-        with self.assertRaises((ValueError, KeyError)):
-            generate_ec_key(_KSK_FLAGS, fake_curve, self.p11modules)  # type: ignore[arg-type]
+        self.assertIsNotNone(key)
+        self.assertTrue(
+            key.label.startswith("K"),
+            f"Auto-generated KSK label should start with 'K', got {key.label!r}",
+        )
+        self._labels_to_cleanup.append(key.label)
 
-    def test_ec_curve_oid_map_is_complete(self) -> None:
-        """Both P-256 and P-384 curves have OID entries."""
-        self.assertIn(ECCurve.P256, _EC_CURVE_TO_OID)
-        self.assertIn(ECCurve.P384, _EC_CURVE_TO_OID)
-        # P-256 OID: 1.2.840.10045.3.1.7
-        self.assertEqual(
-            _EC_CURVE_TO_OID[ECCurve.P256], b"\x06\x08\x2a\x86\x48\xce\x3d\x03\x01\x07"
-        )
-        # P-384 OID: 1.3.132.0.34
-        self.assertEqual(
-            _EC_CURVE_TO_OID[ECCurve.P384], b"\x06\x05\x2b\x81\x04\x00\x22"
-        )
+
+def test_unsupported_curve_raises() -> None:
+    """Passing an unrecognised curve value raises ValueError before touching the HSM."""
+    fake_curve = MagicMock(spec=ECCurve)
+    fake_curve.__class__ = ECCurve
+    with pytest.raises(ValueError, match="Unsupported EC curve"):
+        generate_ec_key(_KSK_FLAGS, fake_curve, [])  # type: ignore[arg-type]

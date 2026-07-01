@@ -111,7 +111,6 @@ def public_key_template(
     bits: int | None = None,
     rsa_exponent: int | None = None,
     rsa_modulus: bytes | None = None,
-    ec_params: tuple[int, ...] | None = None,
 ) -> list[tuple[Any, Any]]:
     """Return a template used when generating public keys."""
     publicKeyTemplate: list[tuple[Any, ...]] = [
@@ -134,8 +133,6 @@ def public_key_template(
         publicKeyTemplate += [(CKA_PUBLIC_EXPONENT, exponent_tuple)]
     if rsa_modulus is not None:
         publicKeyTemplate += [(CKA_MODULUS, rsa_modulus)]
-    if ec_params is not None:
-        publicKeyTemplate += [(CKA_EC_PARAMS, ec_params)]
 
     return publicKeyTemplate
 
