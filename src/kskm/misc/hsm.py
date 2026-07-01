@@ -247,10 +247,10 @@ class KSKM_P11Module:
             _info = self._lib.getTokenInfo(self._slots[0])  # type: ignore[unused-ignore]
             if _info:
                 info: Mapping[str, str] = _info.to_dict()
-                logger.info(f'HSM First slot:      {info.get("label")}')
-                logger.info(f'HSM ManufacturerID:  {info.get("manufacturerID")}')
-                logger.info(f'HSM Model:           {info.get("model")}')
-                logger.info(f'HSM Serial:          {info.get("serialNumber")}')
+                logger.info(f"HSM First slot:      {info.get('label')}")
+                logger.info(f"HSM ManufacturerID:  {info.get('manufacturerID')}")
+                logger.info(f"HSM Model:           {info.get('model')}")
+                logger.info(f"HSM Serial:          {info.get('serialNumber')}")
         else:
             logger.warning("No slots found in HSM")
 

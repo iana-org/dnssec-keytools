@@ -37,8 +37,8 @@ def _skr_response_to_xml(skr: Response) -> str:
 def _skr_response_policy_to_xml(skr: Response) -> str:
     return f"""
 <ResponsePolicy>
-    {_indent(_skr_response_policy_to_xml2('KSK', skr.ksk_policy))}
-    {_indent(_skr_response_policy_to_xml2('ZSK', skr.zsk_policy))}
+    {_indent(_skr_response_policy_to_xml2("KSK", skr.ksk_policy))}
+    {_indent(_skr_response_policy_to_xml2("ZSK", skr.zsk_policy))}
 </ResponsePolicy>
 """
 
@@ -102,7 +102,7 @@ def _skr_key_to_xml(key: Key) -> str:
     <Flags>{key.flags}</Flags>
     <Protocol>{key.protocol}</Protocol>
     <Algorithm>{key.algorithm.value}</Algorithm>
-    <PublicKey>{key.public_key.decode('UTF-8')}</PublicKey>
+    <PublicKey>{key.public_key.decode("UTF-8")}</PublicKey>
 </Key>
 """
 
@@ -123,7 +123,7 @@ def _skr_signature_to_xml(sig: Signature) -> str:
     <SignatureInception>{format_datetime(sig.signature_inception)}</SignatureInception>
     <KeyTag>{sig.key_tag}</KeyTag>
     <SignersName>{sig.signers_name}</SignersName>
-    <SignatureData>{sig.signature_data.decode('UTF-8')}</SignatureData>
+    <SignatureData>{sig.signature_data.decode("UTF-8")}</SignatureData>
 </Signature>
 """
 

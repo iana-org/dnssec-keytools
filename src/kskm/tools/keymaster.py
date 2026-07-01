@@ -101,7 +101,7 @@ def keygen(
     dns = DNSRecords.from_key(_key)
     _formatted = "\n".join(dns.format(indent=4, max_length=100))
 
-    logger.info(f"DNS records for generated key:\n" f"{_formatted}\n")
+    logger.info(f"DNS records for generated key:\n{_formatted}\n")
     logger.info(f"DS digest as PGP words:\n>> {' '.join(pgp_wordlist(dns.ds.digest))}")
 
     return True

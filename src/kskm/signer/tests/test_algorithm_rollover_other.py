@@ -235,9 +235,9 @@ class Test_Phase_CC_to_CC(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -245,9 +245,9 @@ class Test_Phase_CC_to_CC(AlgorithmRolloverOther_Baseclass):
         for bundle in bundles:
             validate_signatures(bundle)
         for bundle in bundles:
-            assert {sig.key_identifier for sig in bundle.signatures} == {
-                "RSA5"
-            }, f"Bundle {bundle.id}: got {bundle.signatures}"
+            assert {sig.key_identifier for sig in bundle.signatures} == {"RSA5"}, (
+                f"Bundle {bundle.id}: got {bundle.signatures}"
+            )
 
 
 @pytest.mark.usefixtures("p11modules_fixture")
@@ -283,9 +283,9 @@ class Test_Phase_DD_to_CC(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -293,9 +293,9 @@ class Test_Phase_DD_to_CC(AlgorithmRolloverOther_Baseclass):
         for bundle in bundles:
             validate_signatures(bundle)
         for bundle in bundles:
-            assert {sig.key_identifier for sig in bundle.signatures} == {
-                "RSA5"
-            }, f"Bundle {bundle.id}: got {bundle.signatures}"
+            assert {sig.key_identifier for sig in bundle.signatures} == {"RSA5"}, (
+                f"Bundle {bundle.id}: got {bundle.signatures}"
+            )
 
 
 @pytest.mark.usefixtures("p11modules_fixture")
@@ -332,9 +332,9 @@ class Test_Phase_DD_to_DD(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -383,9 +383,9 @@ class Test_Phase_EE_to_DD(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -434,9 +434,9 @@ class Test_Phase_EE_to_EE(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5, ksk_ec2}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -485,9 +485,9 @@ class Test_Phase_FF_to_GG(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.ecdsa_zsk, ksk_ec2}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert (
-                bundle.keys == expected_keys
-            ), f"Bundle {bundle.id}: got {bundle.keys}"
+            assert bundle.keys == expected_keys, (
+                f"Bundle {bundle.id}: got {bundle.keys}"
+            )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -495,6 +495,6 @@ class Test_Phase_FF_to_GG(AlgorithmRolloverOther_Baseclass):
         for bundle in bundles:
             validate_signatures(bundle)
         for bundle in bundles:
-            assert {sig.key_identifier for sig in bundle.signatures} == {
-                "EC2"
-            }, f"Bundle {bundle.id}: got {bundle.signatures}"
+            assert {sig.key_identifier for sig in bundle.signatures} == {"EC2"}, (
+                f"Bundle {bundle.id}: got {bundle.signatures}"
+            )
