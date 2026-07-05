@@ -98,7 +98,11 @@ def sign_bundles(
         # equality check is too restrictive — a subset check is correct.
         _zsk_algs = {x.algorithm.name for x in _bundle.keys}
         _ksk_algs = {x.algorithm.name for x in signatures}
-        if not _zsk_algs.issubset(_ksk_algs):
+        if config.algorithm_rollover:
+            _ok = _zsk_algs.issubset(_ksk_algs)
+        else:
+            _ok = _zsk_algs == _ksk_algs
+        if not _ok:
             raise CreateSignatureError(
                 f"ZSK algorithms {_zsk_algs} does not match KSK algorithms {_ksk_algs} " f"for bundle {_bundle.id}"
             )

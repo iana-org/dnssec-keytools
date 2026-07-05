@@ -463,25 +463,48 @@ class Test_SignWithSoftHSM_DualAlgorithm(SignWithSoftHSM_Baseclass):
         self.config = self.config.update(yaml.safe_load(io.StringIO(_SCHEMAS)))
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
-    def test_single_zsk_dual_ksk(self) -> None:
-        """Test signing an RSA ZSK with dual EC+RSA KSKs.
+    def test_single_zsk_dual_ksk_strict_mode_fails(self) -> None:
+        """RSA ZSK + dual EC+RSA KSKs must fail when algorithm_rollover is False (default).
 
-        An RSA ZSK is a subset of the {ECDSA, RSA} KSK algorithm set, so this
-        is valid — the algorithm check requires every ZSK algorithm to be covered
-        by at least one KSK signature, not strict equality.  Mirrors the CC→DD
-        rollover phase where the RSA ZSK is dual-signed by KSK-2024 (RSA) and
-        KSK-2027 (ECDSA).
+        Without algorithm_rollover enabled, strict equality is required between
+        ZSK and KSK algorithm sets.  An RSA ZSK signed by both RSA and ECDSA KSKs
+        produces algorithm sets {RSA} vs {RSA, ECDSA}, which are not equal.
         """
+        zsk_keys = {
+            self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        }
+        request = self._make_request(zsk_keys=zsk_keys)
+        assert not self.config.algorithm_rollover
+        with pytest.raises(CreateSignatureError):
+            list(
+                sign_bundles(
+                    request=request,
+                    schema=self.config.get_schema("test"),
+                    p11modules=self.p11modules,
+                    config=self.config,
+                    ksk_policy=self.config.ksk_policy,
+                )
+            )
+
+    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
+    def test_single_zsk_dual_ksk_rollover_mode_succeeds(self) -> None:
+        """RSA ZSK + dual EC+RSA KSKs succeeds when algorithm_rollover is True.
+
+        With algorithm_rollover enabled, every ZSK algorithm only needs to be
+        covered by at least one KSK signature.  Mirrors the CC-to-DD rollover
+        phase where the RSA ZSK is dual-signed by KSK-2024 (RSA) and KSK-2027 (ECDSA).
+        """
+        config = self.config.update({"algorithm_rollover": True})
         zsk_keys = {
             self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
         }
         request = self._make_request(zsk_keys=zsk_keys)
         new_bundles = sign_bundles(
             request=request,
-            schema=self.config.get_schema("test"),
+            schema=config.get_schema("test"),
             p11modules=self.p11modules,
-            config=self.config,
-            ksk_policy=self.config.ksk_policy,
+            config=config,
+            ksk_policy=config.ksk_policy,
         )
         bundle = list(new_bundles)[0]
         validate_signatures(bundle)
