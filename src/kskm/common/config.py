@@ -150,6 +150,7 @@ class KSKMConfig(FrozenBaseModel):
     schemas: Mapping[SchemaName, Mapping[int, SchemaAction]] = Field(
         default_factory=dict
     )
+    algorithm_rollover: bool = False
 
     def get_schema(self, name: str) -> Schema:
         """

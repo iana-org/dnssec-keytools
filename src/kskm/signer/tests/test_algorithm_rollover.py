@@ -94,7 +94,7 @@ def _get_test_config():
     _cfg_fn = os.path.join(softhsm_dir, "ksrsigner.yaml")
 
     with open(_cfg_fn) as fd:
-        conf = io.StringIO(fd.read() + _ALL_SCHEMAS)
+        conf = io.StringIO(fd.read() + _ALL_SCHEMAS + "algorithm_rollover: true\n")
     from kskm.common.config import KSKMConfig
 
     return KSKMConfig.from_yaml(conf)
