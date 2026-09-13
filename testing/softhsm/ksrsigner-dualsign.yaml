@@ -1,0 +1,58 @@
+---
+# SoftHSM configuration for the HSM dual-sign integration test.
+#
+# Usage:
+#   TEST_KSRSIGNER_CONFIG=testing/softhsm/ksrsigner-dualsign.yaml \
+#     pytest src/kskm/signer/tests/test_hsm_dualsign.py
+#
+# Requires SOFTHSM2_MODULE to be set and 'make softhsm' to have been run
+# in testing/softhsm/ to initialise the token.
+#
+# The test generates ephemeral session objects with the labels below and
+# deletes them after use.  No pre-loaded keys are required.
+
+hsm:
+  softhsm:
+    module: $SOFTHSM2_MODULE
+    pin: 123456
+    env:
+      SOFTHSM2_CONF: /Users/ft/work/icann/dnssec-keytools-dev/testing/softhsm/softhsm.conf
+
+keys:
+  test_rsa_ksk:
+    description: Ephemeral RSA-1536 KSK session object for dual-sign test
+    label: test_rsa_ksk
+    key_tag: null
+    algorithm: RSASHA256
+    rsa_size: 1536
+    rsa_exponent: 65537
+    valid_from: 2000-01-01T00:00:00+00:00
+  test_ec_ksk:
+    description: Ephemeral EC P-256 KSK session object for dual-sign test
+    label: test_ec_ksk
+    key_tag: null
+    algorithm: ECDSAP256SHA256
+    valid_from: 2000-01-01T00:00:00+00:00
+
+ksk_policy:
+  publish_safety: P10D
+  retire_safety: P10D
+  max_signature_validity: P21D
+  min_signature_validity: P21D
+  max_validity_overlap: P16D
+  min_validity_overlap: P9D
+  ttl: 20
+
+schemas:
+  test:
+    1: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    2: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    3: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    4: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    5: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    6: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    7: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    8: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+    9: {publish: [test_rsa_ksk, test_ec_ksk], sign: [test_rsa_ksk, test_ec_ksk]}
+
+algorithm_rollover: true

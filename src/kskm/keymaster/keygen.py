@@ -84,13 +84,16 @@ def generate_rsa_key(
     p11modules: KSKM_P11,
     exponent: int = 65537,
     label: str | None = None,
+    token: bool = True,
 ) -> KSKM_P11Key | None:
     """Generate RSA key."""
     if label is None:
         label = generate_key_label(flags)
 
-    publicKeyTemplate = public_key_template(label, CKK_RSA, bits=bits, rsa_exponent=exponent)
-    privateKeyTemplate = private_key_template(label, CKK_RSA)
+    publicKeyTemplate = public_key_template(
+        label, CKK_RSA, bits=bits, rsa_exponent=exponent, token=token
+    )
+    privateKeyTemplate = private_key_template(label, CKK_RSA, token=token)
 
     return generate_key_from_templates(
         publicKeyTemplate,
@@ -107,6 +110,7 @@ def public_key_template(
     bits: int | None = None,
     rsa_exponent: int | None = None,
     rsa_modulus: bytes | None = None,
+    token: bool = True,
 ) -> list[tuple[Any, Any]]:
     """Return a template used when generating public keys."""
     publicKeyTemplate: list[tuple[Any, ...]] = [
@@ -114,7 +118,7 @@ def public_key_template(
         # (CKA_ID,              (0x0,)),
         (CKA_CLASS, CKO_PUBLIC_KEY),
         (CKA_KEY_TYPE, key_type),
-        (CKA_TOKEN, CK_TRUE),  # True if put in HSM
+        (CKA_TOKEN, CK_TRUE if token else CK_FALSE),
         (CKA_ENCRYPT, CK_TRUE),  # probably not required for signing-only RSA keys
         (CKA_VERIFY, CK_TRUE),
         # (CKA_EXTRACTABLE,     CK_TRUE),  # SoftHSMv2 doesn't allow this in the public key template
@@ -133,14 +137,14 @@ def public_key_template(
     return publicKeyTemplate
 
 
-def private_key_template(label: str, key_type: int) -> list[tuple[Any, Any]]:
+def private_key_template(label: str, key_type: int, token: bool = True) -> list[tuple[Any, Any]]:
     """Return a template used when generating or unwrapping private keys."""
     privateKeyTemplate: list[tuple[Any, Any]] = [
         (CKA_LABEL, label),
         # (CKA_ID,          (0x0,)),
         (CKA_CLASS, CKO_PRIVATE_KEY),
         (CKA_KEY_TYPE, key_type),
-        (CKA_TOKEN, CK_TRUE),  # True if put in HSM
+        (CKA_TOKEN, CK_TRUE if token else CK_FALSE),
         (CKA_DECRYPT, CK_TRUE),  # probably not required for signing-only RSA keys
         (CKA_SIGN, CK_TRUE),
         (CKA_EXTRACTABLE, CK_TRUE),  # if API EXPORT enabled
@@ -153,7 +157,11 @@ def private_key_template(label: str, key_type: int) -> list[tuple[Any, Any]]:
 
 
 def generate_ec_key(
-    flags: int, curve: ECCurve, p11modules: KSKM_P11, label: str | None = None
+    flags: int,
+    curve: ECCurve,
+    p11modules: KSKM_P11,
+    label: str | None = None,
+    token: bool = True,
 ) -> KSKM_P11Key | None:
     """Generate EC key pair in the HSM using C_GenerateKeyPair with CKM_EC_KEY_PAIR_GEN."""
     if curve not in _EC_CURVE_TO_OID:
@@ -169,7 +177,7 @@ def generate_ec_key(
         (CKA_LABEL, label),
         (CKA_CLASS, CKO_PUBLIC_KEY),
         (CKA_KEY_TYPE, CKK_EC),
-        (CKA_TOKEN, CK_TRUE),
+        (CKA_TOKEN, CK_TRUE if token else CK_FALSE),
         (CKA_VERIFY, CK_TRUE),
         (CKA_EC_PARAMS, ec_params),
     ]
@@ -177,7 +185,7 @@ def generate_ec_key(
         (CKA_LABEL, label),
         (CKA_CLASS, CKO_PRIVATE_KEY),
         (CKA_KEY_TYPE, CKK_EC),
-        (CKA_TOKEN, CK_TRUE),
+        (CKA_TOKEN, CK_TRUE if token else CK_FALSE),
         (CKA_SIGN, CK_TRUE),
         (CKA_EXTRACTABLE, CK_TRUE),
         (CKA_SENSITIVE, CK_TRUE),
