@@ -127,7 +127,7 @@ class Test_keys_from_list(TestCase):
 
     def test_ecdsa_key(self) -> None:
         """Test loading an ECDSA key"""
-        public_key = r"BGuqYyOGr0p/uKXm0MmP4Cuiml/a8FCPRDLerVyBS4jHmJlKTJmYk/nCbOp936DSh5SMu6+2WYJUI6K5AYfXbTE="
+        public_key = "a6pjI4avSn+4pebQyY/gK6KaX9rwUI9EMt6tXIFLiMeYmUpMmZiT+cJs6n3foNKHlIy7r7ZZglQjorkBh9dtMQ=="
         data: list[dict[str, dict[str, str]]] = [
             {
                 "attrs": {"keyIdentifier": "EC1", "keyTag": "0"},

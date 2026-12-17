@@ -16,7 +16,7 @@ from kskm.common.data import (
 )
 from kskm.common.display import fmt_timedelta
 from kskm.common.dnssec import calculate_key_tag
-from kskm.common.ecdsa_utils import ecdsa_public_key_without_prefix, get_ecdsa_pubkey_size, is_algorithm_ecdsa
+from kskm.common.ecdsa_utils import get_ecdsa_pubkey_size, is_algorithm_ecdsa
 from kskm.common.eddsa_utils import eddsa_public_key_without_prefix, get_eddsa_pubkey_size, is_algorithm_eddsa
 from kskm.common.rsa_utils import KSKM_PublicKey_RSA, is_algorithm_rsa
 from kskm.common.signature import validate_signatures
@@ -202,7 +202,7 @@ def _find_matching_zsk_policy_ecdsa_alg(request: Request, key: Key) -> Algorithm
             # This branch is covered by test cases, but since the order of the set is not guaranteed
             # it won't register every time
             continue
-        _pubkey = ecdsa_public_key_without_prefix(b64decode(key.public_key), this.algorithm)
+        _pubkey = b64decode(key.public_key)
         ec_size = get_ecdsa_pubkey_size(_pubkey)
         if key.algorithm == this.algorithm and ec_size == this.bits:
             return this

@@ -53,10 +53,10 @@ class TestGenerateEcKey(unittest.TestCase):
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_generate_ec_key_sizes(self) -> None:
-        """Generated EC key has the correct uncompressed point size for each supported curve."""
+        """Generated EC key has the RFC 6605 public key size for each supported curve."""
         cases = [
-            (ECCurve.P256, 32),  # 0x04 || x(32) || y(32)
-            (ECCurve.P384, 48),  # 0x04 || x(48) || y(48)
+            (ECCurve.P256, 32),  # x(32) || y(32)
+            (ECCurve.P384, 48),  # x(48) || y(48)
         ]
         for curve, coord_bytes in cases:
             with self.subTest(curve=curve.name):
@@ -66,10 +66,8 @@ class TestGenerateEcKey(unittest.TestCase):
                 self.assertIsNotNone(key)
                 self.assertEqual(key.key_type, KeyType.EC)
                 decoded = base64.b64decode(key.public_key)
-                self.assertEqual(
-                    decoded[0], 0x04, "Expected uncompressed point prefix 0x04"
-                )
-                self.assertEqual(len(decoded), 1 + coord_bytes * 2)
+                # RFC 6605 section 4: x | y, without the SEC 1 0x04 indicator
+                self.assertEqual(len(decoded), coord_bytes * 2)
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_generated_key_label(self) -> None:

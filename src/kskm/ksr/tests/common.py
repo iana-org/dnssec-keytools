@@ -255,7 +255,7 @@ class Test_Validate_KSR_ECDSA(Test_Requests):
         bundle_inception: str = "2009-11-01T00:00:00",
         bundle_expiration: str = "2009-11-22T00:00:00",
         key_identifier: str = "EC1",
-        key_tag: int = 45612,
+        key_tag: int = 9143,
         flags: int = FlagsDNSKEY.ZONE.value,
         algorithm: int = AlgorithmDNSSEC.ECDSAP256SHA256.value,
         pubkey: str | None = None,
@@ -265,10 +265,10 @@ class Test_Validate_KSR_ECDSA(Test_Requests):
     ) -> str:
         if pubkey is None:
             # Key EC1 in SoftHSM
-            pubkey = "BGuqYyOGr0p/uKXm0MmP4Cuiml/a8FCPRDLerVyBS4jHmJlKTJmYk/nCbOp936DSh5SMu6+2WYJUI6K5AYfXbTE="
+            pubkey = "a6pjI4avSn+4pebQyY/gK6KaX9rwUI9EMt6tXIFLiMeYmUpMmZiT+cJs6n3foNKHlIy7r7ZZglQjorkBh9dtMQ=="
         if signature is None:
             # Signature generated manually using RRSIG data from the request below, and signed with SoftHSM
-            signature = "m3sDohyHv+OKUs3KUbCpNeLf5F4m0fy3v92T9XAOeZJ08fOnylYx+lpzkkAV5ZLVzR/rL2d4eIVbRizWumfHFQ=="
+            signature = "4vEjXRD8ACiDBleGkZ7FY0WZ3tRcpbVh8RMYnRirdy/b2i/kowjojWJGjN6RYNA7qPYw0MlpDEndfopguKfMfg=="
         return super()._make_request_bundle(
             bundle_id=bundle_id,
             bundle_inception=bundle_inception,
