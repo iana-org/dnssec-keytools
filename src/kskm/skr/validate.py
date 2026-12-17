@@ -42,8 +42,6 @@ def check_valid_signatures(bundle: ResponseBundle, policy: ResponsePolicy) -> No
         return
     try:
         if not validate_signatures(bundle, allow_sign_only=True):
-            raise InvalidSignatureViolation(
-                f"Unknown signature validation result in bundle {bundle.id}"
-            )
+            raise InvalidSignatureViolation(f"Unknown signature validation result in bundle {bundle.id}")
     except InvalidSignature as exc:
         raise InvalidSignatureViolation(f"Invalid signature encountered in bundle {bundle.id}") from exc

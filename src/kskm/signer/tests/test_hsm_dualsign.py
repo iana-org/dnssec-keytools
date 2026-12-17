@@ -102,20 +102,12 @@ class TestHSMDualSign(unittest.TestCase):
         self._ec_label = self.config.ksk_keys[self._EC_KSK_KEY].label
         rsa_bits = rsa_key_cfg.rsa_size or 2048
 
-        rsa_ksk = generate_rsa_key(
-            FLAGS_KSK, rsa_bits, self.p11modules, label=self._rsa_label, token=False
-        )
-        assert (
-            rsa_ksk is not None
-        ), f"Failed to generate RSA-{rsa_bits} session key ({self._rsa_label})"
+        rsa_ksk = generate_rsa_key(FLAGS_KSK, rsa_bits, self.p11modules, label=self._rsa_label, token=False)
+        assert rsa_ksk is not None, f"Failed to generate RSA-{rsa_bits} session key ({self._rsa_label})"
         print(f"Generated RSA-{rsa_bits} session key: label={rsa_ksk.label}")
 
-        ec_ksk = generate_ec_key(
-            FLAGS_KSK, ECCurve.P256, self.p11modules, label=self._ec_label, token=False
-        )
-        assert (
-            ec_ksk is not None
-        ), f"Failed to generate EC P-256 session key ({self._ec_label})"
+        ec_ksk = generate_ec_key(FLAGS_KSK, ECCurve.P256, self.p11modules, label=self._ec_label, token=False)
+        assert ec_ksk is not None, f"Failed to generate EC P-256 session key ({self._ec_label})"
         print(f"Generated EC P-256 session key:  label={ec_ksk.label}")
 
         ttl = self.config.ksk_policy.ttl

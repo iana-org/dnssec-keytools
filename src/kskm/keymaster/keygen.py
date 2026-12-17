@@ -90,9 +90,7 @@ def generate_rsa_key(
     if label is None:
         label = generate_key_label(flags)
 
-    publicKeyTemplate = public_key_template(
-        label, CKK_RSA, bits=bits, rsa_exponent=exponent, token=token
-    )
+    publicKeyTemplate = public_key_template(label, CKK_RSA, bits=bits, rsa_exponent=exponent, token=token)
     privateKeyTemplate = private_key_template(label, CKK_RSA, token=token)
 
     return generate_key_from_templates(

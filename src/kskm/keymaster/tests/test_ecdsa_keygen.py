@@ -23,9 +23,7 @@ from kskm.misc.hsm import KeyType, init_pkcs11_modules
 
 __author__ = "ft"
 
-_TEST_SOFTHSM2 = bool(
-    os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF")
-)
+_TEST_SOFTHSM2 = bool(os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF"))
 
 _TEST_CONFIG = """
 ---
@@ -78,9 +76,7 @@ class TestGenerateEcKey(unittest.TestCase):
         key = generate_ec_key(_KSK_FLAGS, ECCurve.P256, self.p11modules, label=label)
 
         self.assertIsNotNone(key)
-        self.assertTrue(
-            label.startswith("K"), f"KSK label should start with 'K', got {label!r}"
-        )
+        self.assertTrue(label.startswith("K"), f"KSK label should start with 'K', got {label!r}")
         self.assertEqual(key.label, label)
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")

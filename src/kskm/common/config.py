@@ -147,9 +147,7 @@ class KSKMConfig(FrozenBaseModel):
     list of key names. In the resulting Schema, it is always a list of key names,
     even if there is a single key name in the list.
     """
-    schemas: Mapping[SchemaName, Mapping[int, SchemaAction]] = Field(
-        default_factory=dict
-    )
+    schemas: Mapping[SchemaName, Mapping[int, SchemaAction]] = Field(default_factory=dict)
     algorithm_rollover: bool = False
 
     def get_schema(self, name: str) -> Schema:
