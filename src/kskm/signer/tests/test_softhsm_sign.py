@@ -7,6 +7,7 @@ file *with the test keys created using 'make softhsm' in testing/softhsm/ loaded
 
 import datetime
 import io
+import logging
 import os
 import unittest
 from pathlib import Path
@@ -831,3 +832,51 @@ class Test_SignWithSoftHSM_LastSKRValidation(SignWithSoftHSM_Baseclass):
         )
 
         check_skr_and_ksr(second_ksr, last_skr, self.policy, p11modules=self.p11modules)
+
+    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
+    def test_create_skr_logs_signatures_validated(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Test that create_skr() logs a confirmation once all signatures have been validated."""
+        zsk_keys = {
+            self._p11_to_dnskey(
+                self.zsk_key_label,
+                AlgorithmDNSSEC.RSASHA256,
+                ttl=self.config.request_policy.dns_ttl,
+            )
+        }
+        ksr = self._make_request(
+            zsk_keys=zsk_keys,
+            id_suffix=".1",
+            inception=parse_datetime("2018-01-01T00:00:00+00:00"),
+            expiration=parse_datetime("2018-01-22T00:00:00+00:00"),
+        )
+        with caplog.at_level("INFO", logger="kskm.signer.sign"):
+            create_skr(ksr, self.schema, self.p11modules, self.config)
+        messages = [
+            x.getMessage() for x in caplog.records if x.name == "kskm.signer.sign" and x.levelno == logging.INFO
+        ]
+        validated = [x for x in messages if x.startswith("All Signatures Validated")]
+        assert len(validated) == 1
+        assert f"({len(ksr.bundles)} signatures in {len(ksr.bundles)} bundles)" in validated[0]
+
+    @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
+    def test_create_skr_logs_signatures_not_validated_when_disabled(self, caplog: pytest.LogCaptureFixture) -> None:
+        """Test that create_skr() warns that signatures were not validated when validate_signatures is disabled."""
+        zsk_keys = {
+            self._p11_to_dnskey(
+                self.zsk_key_label,
+                AlgorithmDNSSEC.RSASHA256,
+                ttl=self.config.request_policy.dns_ttl,
+            )
+        }
+        ksr = self._make_request(
+            zsk_keys=zsk_keys,
+            id_suffix=".1",
+            inception=parse_datetime("2018-01-01T00:00:00+00:00"),
+            expiration=parse_datetime("2018-01-22T00:00:00+00:00"),
+        )
+        config = self.config.update({"response_policy": {"validate_signatures": False}})
+        with caplog.at_level("INFO", logger="kskm.signer.sign"):
+            create_skr(ksr, self.schema, self.p11modules, config)
+        records = [x for x in caplog.records if x.name == "kskm.signer.sign"]
+        assert not [x for x in records if x.getMessage().startswith("All Signatures Validated")]
+        assert [x.getMessage() for x in records if x.levelno == logging.WARNING] == ["Bundle signatures NOT validated"]

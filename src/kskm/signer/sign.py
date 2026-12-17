@@ -48,6 +48,7 @@ def sign_bundles(
     DNSKEY RR set using the KSK key stored in a PKCS#11 module (HSM).
     """
     res: list[ResponseBundle] = []
+    num_validated = 0
     for bundle_num, _bundle in enumerate(request.bundles, 1):
         this_schema = schema.actions[bundle_num]
 
@@ -108,9 +109,14 @@ def sign_bundles(
         #
         # For good measure, apply response policy validation
         #
-        check_valid_signatures(response_bundle, config.response_policy)
+        num_validated += check_valid_signatures(response_bundle, config.response_policy)
         res += [response_bundle]
 
+    # The count is 0 when the response policy disables validation
+    if num_validated:
+        logger.info(f"All Signatures Validated ({num_validated} signatures in {len(res)} bundles)")
+    else:
+        logger.warning("Bundle signatures NOT validated")
     return res
 
 
