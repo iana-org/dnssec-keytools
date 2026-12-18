@@ -7,7 +7,7 @@ from kskm.keymaster.inventory import DNSRecords
 class Test_DNSRecords(TestCase):
     def test_dns_rrset_formatting(self) -> None:
         """Test formatting of DNS records for a key"""
-        public_key = r"BGuqYyOGr0p/uKXm0MmP4Cuiml/a8FCPRDLerVyBS4jHmJlKTJmYk/nCbOp936DSh5SMu6+2WYJUI6K5AYfXbTE="
+        public_key = "a6pjI4avSn+4pebQyY/gK6KaX9rwUI9EMt6tXIFLiMeYmUpMmZiT+cJs6n3foNKHlIy7r7ZZglQjorkBh9dtMQ=="
         key = Key(
             key_identifier="EC1",
             key_tag=12345,
@@ -23,9 +23,9 @@ class Test_DNSRecords(TestCase):
 
         expected = "\n".join(
             [
-                ". IN DS 12345 13 2 1918AAC2DE9271647204AF567EFBC2AA685183D7D2A0EE27CB71FD5F202EA10E",
+                ". IN DS 12345 13 2 149390324AC5B98E375B92CBE5A9F75A44A6A92E26BC7FF9078B8051BCC8214B",
                 ". IN DNSKEY 256 3 13 (",
-                "    BGuqYyOGr0p/uKXm0MmP4Cuiml/a8FCPRDLerVyBS4jHmJlKTJmYk/nCbOp936DSh5SMu6+2WYJUI6K5AYfXbTE=",
+                "    a6pjI4avSn+4pebQyY/gK6KaX9rwUI9EMt6tXIFLiMeYmUpMmZiT+cJs6n3foNKHlIy7r7ZZglQjorkBh9dtMQ==",
                 ")",
             ]
         )

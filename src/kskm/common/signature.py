@@ -58,9 +58,7 @@ def validate_signatures(bundle: Bundle, allow_sign_only: bool = False) -> bool:
                     f"in bundle {bundle.id} (key not in published keyset)"
                 )
                 continue
-            raise ValueError(
-                f"No key with key_identifier {sig.key_identifier} in bundle {bundle.id}"
-            )
+            raise ValueError(f"No key with key_identifier {sig.key_identifier} in bundle {bundle.id}")
         key = _keys[sig.key_identifier]
         pubkey = KSKM_PublicKey.from_key(key)
         _sig_decoded = base64.b64decode(sig.signature_data)

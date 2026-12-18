@@ -36,9 +36,7 @@ from kskm.skr.data import ResponseBundle
 
 __author__ = "ft"
 
-_TEST_SOFTHSM2 = bool(
-    os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF")
-)
+_TEST_SOFTHSM2 = bool(os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF"))
 
 FLAGS_ZSK = FlagsDNSKEY.ZONE.value
 FLAGS_KSK = FlagsDNSKEY.SEP.value | FlagsDNSKEY.ZONE.value
@@ -134,9 +132,7 @@ def _get_test_config():
     _cfg_fn = os.path.join(softhsm_dir, "ksrsigner.yaml")
 
     with open(_cfg_fn) as fd:
-        conf = io.StringIO(
-            fd.read() + _ALL_SCHEMAS + _EXTRA_POLICY + "algorithm_rollover: true\n"
-        )
+        conf = io.StringIO(fd.read() + _ALL_SCHEMAS + _EXTRA_POLICY + "algorithm_rollover: true\n")
     from kskm.common.config import KSKMConfig
 
     return KSKMConfig.from_yaml(conf)
@@ -179,9 +175,7 @@ class AlgorithmRolloverOther_Baseclass:
             ttl=self.config.ksk_policy.ttl,
         )
 
-    def _make_request(
-        self, zsk_keys: set[Key], zsk_policy: Any, num_bundles: int = 9
-    ) -> Request:
+    def _make_request(self, zsk_keys: set[Key], zsk_policy: Any, num_bundles: int = 9) -> Request:
         """Build a Request with the given ZSK keys repeated across all bundles."""
         bundles: list[RequestBundle] = []
         for i in range(num_bundles):
@@ -214,12 +208,8 @@ class Test_Phase_CC_to_CC(AlgorithmRolloverOther_Baseclass):
 
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
-        request = self._make_request(
-            zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        request = self._make_request(zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy)
         return list(
             sign_bundles(
                 request=request,
@@ -237,9 +227,7 @@ class Test_Phase_CC_to_CC(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -247,9 +235,9 @@ class Test_Phase_CC_to_CC(AlgorithmRolloverOther_Baseclass):
         for bundle in bundles:
             validate_signatures(bundle)
         for bundle in bundles:
-            assert {sig.key_identifier for sig in bundle.signatures} == {"RSA5"}, (
-                f"Bundle {bundle.id}: got {bundle.signatures}"
-            )
+            assert {sig.key_identifier for sig in bundle.signatures} == {
+                "RSA5"
+            }, f"Bundle {bundle.id}: got {bundle.signatures}"
 
 
 @pytest.mark.usefixtures("p11modules_fixture")
@@ -262,12 +250,8 @@ class Test_Phase_DD_to_CC(AlgorithmRolloverOther_Baseclass):
 
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
-        request = self._make_request(
-            zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        request = self._make_request(zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy)
         return list(
             sign_bundles(
                 request=request,
@@ -285,9 +269,7 @@ class Test_Phase_DD_to_CC(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -295,9 +277,9 @@ class Test_Phase_DD_to_CC(AlgorithmRolloverOther_Baseclass):
         for bundle in bundles:
             validate_signatures(bundle)
         for bundle in bundles:
-            assert {sig.key_identifier for sig in bundle.signatures} == {"RSA5"}, (
-                f"Bundle {bundle.id}: got {bundle.signatures}"
-            )
+            assert {sig.key_identifier for sig in bundle.signatures} == {
+                "RSA5"
+            }, f"Bundle {bundle.id}: got {bundle.signatures}"
 
 
 @pytest.mark.usefixtures("p11modules_fixture")
@@ -311,12 +293,8 @@ class Test_Phase_DD_to_DD(AlgorithmRolloverOther_Baseclass):
 
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
-        request = self._make_request(
-            zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        request = self._make_request(zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy)
         return list(
             sign_bundles(
                 request=request,
@@ -334,9 +312,7 @@ class Test_Phase_DD_to_DD(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -362,12 +338,8 @@ class Test_Phase_EE_to_DD(AlgorithmRolloverOther_Baseclass):
 
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
-        request = self._make_request(
-            zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        request = self._make_request(zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy)
         return list(
             sign_bundles(
                 request=request,
@@ -385,9 +357,7 @@ class Test_Phase_EE_to_DD(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -412,12 +382,8 @@ class Test_Phase_EE_to_EE(AlgorithmRolloverOther_Baseclass):
 
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
-        request = self._make_request(
-            zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
+        request = self._make_request(zsk_keys={self.rsa_zsk}, zsk_policy=self.rsa_zsk_policy)
         return list(
             sign_bundles(
                 request=request,
@@ -436,9 +402,7 @@ class Test_Phase_EE_to_EE(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.rsa_zsk, ksk_rsa5, ksk_ec2}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -464,12 +428,8 @@ class Test_Phase_FF_to_GG(AlgorithmRolloverOther_Baseclass):
 
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
-        self.ecdsa_zsk = self._p11_to_dnskey(
-            "EC1", AlgorithmDNSSEC.ECDSAP256SHA256, flags=FLAGS_ZSK
-        )
-        request = self._make_request(
-            zsk_keys={self.ecdsa_zsk}, zsk_policy=self.ecdsa_zsk_policy
-        )
+        self.ecdsa_zsk = self._p11_to_dnskey("EC1", AlgorithmDNSSEC.ECDSAP256SHA256, flags=FLAGS_ZSK)
+        request = self._make_request(zsk_keys={self.ecdsa_zsk}, zsk_policy=self.ecdsa_zsk_policy)
         return list(
             sign_bundles(
                 request=request,
@@ -487,9 +447,7 @@ class Test_Phase_FF_to_GG(AlgorithmRolloverOther_Baseclass):
         expected_keys = {self.ecdsa_zsk, ksk_ec2}
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -497,6 +455,6 @@ class Test_Phase_FF_to_GG(AlgorithmRolloverOther_Baseclass):
         for bundle in bundles:
             validate_signatures(bundle)
         for bundle in bundles:
-            assert {sig.key_identifier for sig in bundle.signatures} == {"EC2"}, (
-                f"Bundle {bundle.id}: got {bundle.signatures}"
-            )
+            assert {sig.key_identifier for sig in bundle.signatures} == {
+                "EC2"
+            }, f"Bundle {bundle.id}: got {bundle.signatures}"

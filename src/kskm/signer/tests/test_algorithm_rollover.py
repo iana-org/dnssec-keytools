@@ -30,9 +30,7 @@ from kskm.skr.data import ResponseBundle
 
 __author__ = "ft"
 
-_TEST_SOFTHSM2 = bool(
-    os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF")
-)
+_TEST_SOFTHSM2 = bool(os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF"))
 
 FLAGS_ZSK = FlagsDNSKEY.ZONE.value
 FLAGS_KSK = FlagsDNSKEY.SEP.value | FlagsDNSKEY.ZONE.value
@@ -168,9 +166,7 @@ class Test_Phase_CC_to_DD(AlgorithmRollover_Baseclass):
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
         """Sign 9 bundles with the cc-to-dd schema and return them."""
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
         request = self._make_request(zsk_keys={self.rsa_zsk})
         return list(
             sign_bundles(
@@ -183,9 +179,7 @@ class Test_Phase_CC_to_DD(AlgorithmRollover_Baseclass):
         )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
-    def test_phase_cc_forward_published_keyset(
-        self, bundles: list[ResponseBundle]
-    ) -> None:
+    def test_phase_cc_forward_published_keyset(self, bundles: list[ResponseBundle]) -> None:
         """All 9 bundles must contain exactly the RSA KSK + RSA ZSK in the published keyset.
 
         ksk_2027 (EC2) signs but must not appear in bundle.keys for any bundle.
@@ -195,9 +189,7 @@ class Test_Phase_CC_to_DD(AlgorithmRollover_Baseclass):
 
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_phase_cc_forward_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -228,9 +220,7 @@ class Test_Phase_DD_to_EE(AlgorithmRollover_Baseclass):
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
         """Sign 9 bundles with the dd-to-ee schema and return them."""
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
         request = self._make_request(zsk_keys={self.rsa_zsk})
         return list(
             sign_bundles(
@@ -243,9 +233,7 @@ class Test_Phase_DD_to_EE(AlgorithmRollover_Baseclass):
         )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
-    def test_phase_dd_forward_published_keyset(
-        self, bundles: list[ResponseBundle]
-    ) -> None:
+    def test_phase_dd_forward_published_keyset(self, bundles: list[ResponseBundle]) -> None:
         """Slot 1 must contain RSA KSK + RSA ZSK; slots 2-9 must add the ECDSA KSK.
 
         ksk_2027 (EC2) must appear in bundle.keys for slots 2-9.
@@ -254,15 +242,14 @@ class Test_Phase_DD_to_EE(AlgorithmRollover_Baseclass):
         ksk_ec2 = self._p11_to_dnskey("EC2", AlgorithmDNSSEC.ECDSAP256SHA256)
 
         assert len(bundles) == 9
-        assert bundles[0].keys == {self.rsa_zsk, ksk_rsa5}, (
-            f"Bundle {bundles[0].id}: slot 1 expected RSA-only keyset, got {bundles[0].keys}"
-        )
+        assert bundles[0].keys == {
+            self.rsa_zsk,
+            ksk_rsa5,
+        }, f"Bundle {bundles[0].id}: slot 1 expected RSA-only keyset, got {bundles[0].keys}"
 
         expected_keys = {self.rsa_zsk, ksk_rsa5, ksk_ec2}
         for bundle in bundles[1:]:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_phase_dd_forward_signatures(self, bundles: list[ResponseBundle]) -> None:
@@ -297,9 +284,7 @@ class Test_Phase_EE_to_FF(AlgorithmRollover_Baseclass):
     @pytest.fixture()
     def bundles(self) -> list[ResponseBundle]:
         """Sign 9 bundles with the ee-to-ff schema and return them."""
-        self.rsa_zsk = self._p11_to_dnskey(
-            "RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK
-        )
+        self.rsa_zsk = self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
         request = self._make_request(zsk_keys={self.rsa_zsk})
         return list(
             sign_bundles(
@@ -312,9 +297,7 @@ class Test_Phase_EE_to_FF(AlgorithmRollover_Baseclass):
         )
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
-    def test_phase_ee_forward_published_keyset(
-        self, bundles: list[ResponseBundle]
-    ) -> None:
+    def test_phase_ee_forward_published_keyset(self, bundles: list[ResponseBundle]) -> None:
         """All 9 bundles must contain RSA KSK + ECDSA KSK + RSA ZSK."""
         ksk_rsa5 = self._p11_to_dnskey("RSA5", AlgorithmDNSSEC.RSASHA256)
         ksk_ec2 = self._p11_to_dnskey("EC2", AlgorithmDNSSEC.ECDSAP256SHA256)
@@ -322,9 +305,7 @@ class Test_Phase_EE_to_FF(AlgorithmRollover_Baseclass):
 
         assert len(bundles) == 9
         for bundle in bundles:
-            assert bundle.keys == expected_keys, (
-                f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
-            )
+            assert bundle.keys == expected_keys, f"Bundle {bundle.id}: expected keys {expected_keys}, got {bundle.keys}"
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_phase_ee_forward_signatures(self, bundles: list[ResponseBundle]) -> None:

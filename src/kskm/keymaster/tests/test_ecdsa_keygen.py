@@ -23,9 +23,7 @@ from kskm.misc.hsm import KeyType, init_pkcs11_modules
 
 __author__ = "ft"
 
-_TEST_SOFTHSM2 = bool(
-    os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF")
-)
+_TEST_SOFTHSM2 = bool(os.environ.get("SOFTHSM2_MODULE") and os.environ.get("SOFTHSM2_CONF"))
 
 _TEST_CONFIG = """
 ---
@@ -53,10 +51,10 @@ class TestGenerateEcKey(unittest.TestCase):
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_generate_ec_key_sizes(self) -> None:
-        """Generated EC key has the correct uncompressed point size for each supported curve."""
+        """Generated EC key has the RFC 6605 public key size for each supported curve."""
         cases = [
-            (ECCurve.P256, 32),  # 0x04 || x(32) || y(32)
-            (ECCurve.P384, 48),  # 0x04 || x(48) || y(48)
+            (ECCurve.P256, 32),  # x(32) || y(32)
+            (ECCurve.P384, 48),  # x(48) || y(48)
         ]
         for curve, coord_bytes in cases:
             with self.subTest(curve=curve.name):
@@ -66,10 +64,8 @@ class TestGenerateEcKey(unittest.TestCase):
                 self.assertIsNotNone(key)
                 self.assertEqual(key.key_type, KeyType.EC)
                 decoded = base64.b64decode(key.public_key)
-                self.assertEqual(
-                    decoded[0], 0x04, "Expected uncompressed point prefix 0x04"
-                )
-                self.assertEqual(len(decoded), 1 + coord_bytes * 2)
+                # RFC 6605 section 4: x | y, without the SEC 1 0x04 indicator
+                self.assertEqual(len(decoded), coord_bytes * 2)
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")
     def test_generated_key_label(self) -> None:
@@ -80,9 +76,7 @@ class TestGenerateEcKey(unittest.TestCase):
         key = generate_ec_key(_KSK_FLAGS, ECCurve.P256, self.p11modules, label=label)
 
         self.assertIsNotNone(key)
-        self.assertTrue(
-            label.startswith("K"), f"KSK label should start with 'K', got {label!r}"
-        )
+        self.assertTrue(label.startswith("K"), f"KSK label should start with 'K', got {label!r}")
         self.assertEqual(key.label, label)
 
     @unittest.skipUnless(_TEST_SOFTHSM2, "SOFTHSM2_MODULE and SOFTHSM2_CONF not set")

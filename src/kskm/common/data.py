@@ -191,17 +191,12 @@ class Key(FrozenStrictBaseModel):
     @classmethod
     def ecdsa_public_key_size(cls, v: bytes, info: ValidationInfo) -> bytes:
         # have to import these locally to avoid circular imports  # noqa
-        from kskm.common.ecdsa_utils import (
-            ecdsa_public_key_without_prefix,
-            expected_ecdsa_key_size,
-            get_ecdsa_pubkey_size,
-            is_algorithm_ecdsa,
-        )
+        from kskm.common.ecdsa_utils import expected_ecdsa_key_size, get_ecdsa_pubkey_size, is_algorithm_ecdsa
 
         _algorithm = info.data["algorithm"]
         if is_algorithm_ecdsa(_algorithm):
-            _pubkey = ecdsa_public_key_without_prefix(b64decode(v), _algorithm)
-            _size = get_ecdsa_pubkey_size(_pubkey)
+            # RFC 6605 section 4: exactly x | y, no 0x04 prefix, so a prefixed key gets the wrong size
+            _size = get_ecdsa_pubkey_size(b64decode(v))
             if _size != expected_ecdsa_key_size(_algorithm):
                 raise ValueError(f"Unexpected ECDSA key length {_size} for algorithm {_algorithm}")
         return v

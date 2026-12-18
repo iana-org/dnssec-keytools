@@ -59,25 +59,19 @@ def sign_bundles(
         #
         # Add all the 'publish' keys (KSK operator keys) to the keys already in the bundle (ZSK operator keys)
         #
-        for this_key in _fetch_keys(
-            this_schema.publish, _bundle, p11modules, ksk_policy, config.ksk_keys, True
-        ):
+        for this_key in _fetch_keys(this_schema.publish, _bundle, p11modules, ksk_policy, config.ksk_keys, True):
             published_keyset.add(this_key.dns)
         #
         # Add all the 'revoke' keys (same as 'publish' but the key gets the revoke flag bit set)
         #
-        for this_key in _fetch_keys(
-            this_schema.revoke, _bundle, p11modules, ksk_policy, config.ksk_keys, True
-        ):
+        for this_key in _fetch_keys(this_schema.revoke, _bundle, p11modules, ksk_policy, config.ksk_keys, True):
             published_keyset.update(this_key.dns.as_revoked())
         #
         # The 'sign' keys sign the complete DNSKEY RRset. They are NOT automatically added to the
         # published keyset — explicit 'publish' (or 'revoke') entries control what is published.
         # To both publish and sign a key, list it in both 'publish' and 'sign'.
         #
-        signing_keys = _fetch_keys(
-            this_schema.sign, _bundle, p11modules, ksk_policy, config.ksk_keys, False
-        )
+        signing_keys = _fetch_keys(this_schema.sign, _bundle, p11modules, ksk_policy, config.ksk_keys, False)
 
         # Add the keys from the request bundle too.
         for _key in _bundle.keys:
@@ -98,10 +92,7 @@ def sign_bundles(
         # equality check is too restrictive — a subset check is correct.
         _zsk_algs = {x.algorithm.name for x in _bundle.keys}
         _ksk_algs = {x.algorithm.name for x in signatures}
-        if config.algorithm_rollover:
-            _ok = _zsk_algs.issubset(_ksk_algs)
-        else:
-            _ok = _zsk_algs == _ksk_algs
+        _ok = _zsk_algs.issubset(_ksk_algs) if config.algorithm_rollover else _zsk_algs == _ksk_algs
         if not _ok:
             raise CreateSignatureError(
                 f"ZSK algorithms {_zsk_algs} does not match KSK algorithms {_ksk_algs} " f"for bundle {_bundle.id}"
@@ -199,9 +190,7 @@ def _sign_keys(
     logger.debug(f"Signing {len(published_keyset.keys)} bundle keys:")
     for _this in published_keyset.keys:
         logger.debug(f"  {_this}")
-    logger.debug(
-        f"Signing above {len(published_keyset.keys)} bundle keys with sign_key {signing_key}"
-    )
+    logger.debug(f"Signing above {len(published_keyset.keys)} bundle keys with sign_key {signing_key}")
 
     # All ZSK TTLs are guaranteed to be the same as ksk_policy.ttl at this point. Just do this for clarity.
     for _key in published_keyset.keys:
@@ -231,9 +220,7 @@ def _sign_keys(
     )
 
     rrsig_raw = make_raw_rrsig(sig, published_keyset.keys)
-    signature_data = sign_using_p11(
-        signing_key.p11, rrsig_raw, signing_key.dns.algorithm
-    )
+    signature_data = sign_using_p11(signing_key.p11, rrsig_raw, signing_key.dns.algorithm)
 
     # Before proceeding, validate the signature using a non-HSM based implementation
     try:
