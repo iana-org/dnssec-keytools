@@ -26,6 +26,18 @@ def validate_signatures(bundle: Bundle, allow_sign_only: bool = False) -> bool:
     Make sure the sets of signatures and keys in a bundle are consistent.
 
     Will return True on successful validation, and raise an InvalidSignature exception otherwise.
+    See verify_signatures() for details.
+    """
+    verify_signatures(bundle, allow_sign_only=allow_sign_only)
+    return True
+
+
+def verify_signatures(bundle: Bundle, allow_sign_only: bool = False) -> int:
+    """
+    Make sure the sets of signatures and keys in a bundle are consistent.
+
+    Returns the number of signatures that were actually verified, and raises an InvalidSignature
+    exception if any of them is invalid.
 
     :param allow_sign_only: If True, signatures whose key_identifier is not present in the
         bundle's published keyset are skipped (they were verified at signing time). This is
@@ -48,6 +60,7 @@ def validate_signatures(bundle: Bundle, allow_sign_only: bool = False) -> bool:
             raise ValueError(f"More than one key with key_identifier {key.key_identifier} in bundle {bundle.id}")
         _keys[key.key_identifier] = key
 
+    verified = 0
     for sig in bundle.signatures:
         if sig.key_identifier not in _keys:
             if allow_sign_only:
@@ -69,6 +82,7 @@ def validate_signatures(bundle: Bundle, allow_sign_only: bool = False) -> bool:
 
         try:
             pubkey.verify_signature(_sig_decoded, rrsig_raw)
+            verified += 1
             _key_list = list(_keys.keys())
             logger.debug(f"Signature {sig.key_identifier} validates key(s) {_key_list}")
         except InvalidSignature:
@@ -77,7 +91,7 @@ def validate_signatures(bundle: Bundle, allow_sign_only: bool = False) -> bool:
             logger.debug(f"DIGEST: {sha256(rrsig_raw).hexdigest()}")
             logger.debug(f"Public key: {pubkey}")
             raise
-    return True
+    return verified
 
 
 def make_raw_rrsig(sig: Signature, keys: set[Key]) -> bytes:
