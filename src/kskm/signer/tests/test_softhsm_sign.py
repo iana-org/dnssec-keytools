@@ -470,9 +470,7 @@ class Test_SignWithSoftHSM_DualAlgorithm(SignWithSoftHSM_Baseclass):
         ZSK and KSK algorithm sets.  An RSA ZSK signed by both RSA and ECDSA KSKs
         produces algorithm sets {RSA} vs {RSA, ECDSA}, which are not equal.
         """
-        zsk_keys = {
-            self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
-        }
+        zsk_keys = {self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)}
         request = self._make_request(zsk_keys=zsk_keys)
         assert not self.config.algorithm_rollover
         with pytest.raises(CreateSignatureError):
@@ -495,9 +493,7 @@ class Test_SignWithSoftHSM_DualAlgorithm(SignWithSoftHSM_Baseclass):
         phase where the RSA ZSK is dual-signed by KSK-2024 (RSA) and KSK-2027 (ECDSA).
         """
         config = self.config.update({"algorithm_rollover": True})
-        zsk_keys = {
-            self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)
-        }
+        zsk_keys = {self._p11_to_dnskey("RSA1", AlgorithmDNSSEC.RSASHA256, flags=FLAGS_ZSK)}
         request = self._make_request(zsk_keys=zsk_keys)
         new_bundles = sign_bundles(
             request=request,

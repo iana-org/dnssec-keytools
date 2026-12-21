@@ -452,6 +452,10 @@ class KSKM_P11Module:
             _ec_len = (len(ec_point) - 1) * 8 // 2
             if (crv == ECCurve.P256 and _ec_len != 256) or (crv == ECCurve.P384 and _ec_len != 384):
                 raise RuntimeError(f"Unexpected ECDSA key length {_ec_len} for curve {crv}")
+            if ec_point[0] != 0x04:
+                raise RuntimeError("EC_POINT is not an uncompressed point")
+            # RFC 6605 section 4: the DNSKEY public key is x | y, without the SEC 1 0x04 indicator
+            ec_point = ec_point[1:]
             # Algorithm doesn't matter since we return the encoded public key, without the algorithm
             if crv == ECCurve.P256:
                 algorithm = AlgorithmDNSSEC.ECDSAP256SHA256
