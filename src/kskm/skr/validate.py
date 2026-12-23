@@ -3,7 +3,7 @@
 import logging
 
 from kskm.common.config_misc import ResponsePolicy
-from kskm.common.signature import InvalidSignature, validate_signatures
+from kskm.common.signature import InvalidSignature, verify_signatures
 from kskm.common.validate import PolicyViolation
 from kskm.skr.data import Response, ResponseBundle
 
@@ -35,13 +35,16 @@ def validate_response(response: Response, policy: ResponsePolicy) -> bool:
     return True
 
 
-def check_valid_signatures(bundle: ResponseBundle, policy: ResponsePolicy) -> None:
-    """Validate requester proof of ownership of all the keys in the bundles."""
+def check_valid_signatures(bundle: ResponseBundle, policy: ResponsePolicy) -> int:
+    """
+    Validate requester proof of ownership of all the keys in the bundles.
+
+    Returns the number of signatures that were verified, which is 0 if the policy disables validation.
+    """
     if not policy.validate_signatures:
         logger.warning("SKR signature validation disabled by policy (validate_signatures)")
-        return
+        return 0
     try:
-        if not validate_signatures(bundle, allow_sign_only=True):
-            raise InvalidSignatureViolation(f"Unknown signature validation result in bundle {bundle.id}")
+        return verify_signatures(bundle, allow_sign_only=True)
     except InvalidSignature as exc:
         raise InvalidSignatureViolation(f"Invalid signature encountered in bundle {bundle.id}") from exc
